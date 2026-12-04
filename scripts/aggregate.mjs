@@ -41,6 +41,8 @@ function normalize(row) {
     unitPrice: price / area,
     buildYear,
     age: buildYear ? period.year - buildYear : null,
+    // 空欄（不明）は null。改装の有無で比べるときは不明を除く
+    renovated: row.Renovation === '改装済み' ? true : row.Renovation === '未改装' ? false : null,
     year: period.year,
     quarter: period.quarter,
   };
@@ -58,6 +60,13 @@ const AGE_BANDS = [
   { label: '築11〜20年', min: 11, max: 20 },
   { label: '築21〜30年', min: 21, max: 30 },
   { label: '築31年以上', min: 31, max: Infinity },
+];
+// 間取りは同じ「1LDK」でも広さの幅が大きいので、面積でも分けて見せる
+const AREA_BANDS = [
+  { label: '30㎡未満', min: 0, max: 30 },
+  { label: '30〜50㎡', min: 30, max: 50 },
+  { label: '50〜70㎡', min: 50, max: 70 },
+  { label: '70㎡以上', min: 70, max: Infinity },
 ];
 const PLAN_ORDER = ['1R', '1K', '1DK', '1LDK', '2K', '2DK', '2LDK', '3LDK', '4LDK'];
 
@@ -84,6 +93,18 @@ function stats(rows, latestYear) {
     return { label, count: rs.length, unitPrice: unit(rs), price: median(rs.map((r) => r.price)) };
   }).filter((a) => a.unitPrice !== null);
 
+  const byArea = AREA_BANDS.map(({ label, min, max }) => {
+    const rs = rows.filter((r) => r.area >= min && r.area < max);
+    return { label, count: rs.length, unitPrice: unit(rs), price: median(rs.map((r) => r.price)) };
+  }).filter((a) => a.unitPrice !== null);
+
+  // 片方しか出せないと比べられないので、両方そろったときだけ載せる
+  const byRenovation = [
+    { label: '改装済み', rs: rows.filter((r) => r.renovated === true) },
+    { label: '未改装', rs: rows.filter((r) => r.renovated === false) },
+  ].map(({ label, rs }) => ({ label, count: rs.length, unitPrice: unit(rs), age: median(rs.filter((r) => r.age !== null).map((r) => r.age)) }));
+  const renovation = byRenovation.every((b) => b.unitPrice !== null) ? byRenovation : [];
+
   const recent = [...rows]
     .sort((a, b) => b.year - a.year || b.quarter - a.quarter)
     .slice(0, 15)
@@ -99,6 +120,8 @@ function stats(rows, latestYear) {
     trend,
     byPlan,
     byAge,
+    byArea,
+    byRenovation: renovation,
     recent,
   };
 }

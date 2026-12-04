@@ -32,6 +32,9 @@ const title = d
   ? `${place}の中古マンション相場【${year}年】取引価格と推移`
   : `${place}の中古マンション相場｜${city.name}の相場をご覧ください`;
 const siblings = d ? data.districts.filter((x) => x.cityCode === info.cityCode && x.name !== info.name) : [];
+// 区内での位置づけ（㎡単価の高い順）。区全体の数字と並べて見せる
+const ranked = d ? data.districts.filter((x) => x.cityCode === info.cityCode && x.stats.unitPrice != null).sort((a, b) => b.stats.unitPrice! - a.stats.unitPrice!) : [];
+const rank = d ? ranked.findIndex((x) => x.name === info.name) + 1 : 0;
 const url = new URL(`${cityUrl}${encodeURIComponent(info.name)}/`, SITE.url).href;
 const ld = d ? [faqLd(faqItems(place, d.stats, year)), datasetLd(place, d.stats, url, data.generatedAt)] : [];
 const yoyNote = d?.stats.yoy != null ? `、前年比${pct(d.stats.yoy)}` : '';
@@ -44,6 +47,21 @@ const description = d
     <>
       <h1>{title}</h1>
       <StatsView place={place} stats={d.stats} year={year} commentary={commentary(`${info.cityCode}-${info.name}`)} showDistrict={false} />
+      {rank > 0 && ranked.length > 1 && (
+        <>
+          <h2>{city.name}の中での位置づけ</h2>
+          <p>{info.name}の㎡単価は、{city.name}で掲載している{ranked.length}の町名のうち<strong>高い方から{rank}番目</strong>です。</p>
+          <div class="card scroll">
+            <table>
+              <thead><tr><th></th><th>㎡単価</th><th>価格（中央値）</th><th>前年比</th></tr></thead>
+              <tbody>
+                <tr><td>{info.name}</td><td>{unitMan(d!.stats.unitPrice)}</td><td>{man(d!.stats.price)}</td><td>{pct(d!.stats.yoy)}</td></tr>
+                <tr><td>{city.name}全体</td><td>{unitMan(city.stats.unitPrice)}</td><td>{man(city.stats.price)}</td><td>{pct(city.stats.yoy)}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
       {siblings.length > 0 && (
         <>
           <h2>{city.name}のほかの町名</h2>
