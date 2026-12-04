@@ -7,10 +7,12 @@ const points = Astro.props.trend.filter((t) => t.unitPrice != null) as { year: n
 
 // スマホ幅で文字が小さくなりすぎないよう、描画領域は小さめに取る
 const W = 360, H = 215, L = 38, R = 20, T = 26, B = 30;
+// 両端の点を左右に少し内側へ寄せ、数値ラベルが目盛りの数字と重ならないようにする
+const PAD = 18;
 const values = points.map((p) => p.unitPrice / 10000);
 const lo = Math.floor(Math.min(...values) * 0.9);
 const hi = Math.ceil(Math.max(...values) * 1.05);
-const x = (i: number) => L + (points.length === 1 ? (W - L - R) / 2 : (i * (W - L - R)) / (points.length - 1));
+const x = (i: number) => L + (points.length === 1 ? (W - L - R) / 2 : PAD + (i * (W - L - R - PAD * 2)) / (points.length - 1));
 const y = (v: number) => T + ((hi - v) * (H - T - B)) / (hi - lo || 1);
 const ticks = [0, 1, 2, 3].map((i) => lo + ((hi - lo) * i) / 3);
 const d = values.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
@@ -46,8 +48,8 @@ const area = points.length >= 2 ? `${d} L${x(values.length - 1).toFixed(1)},${H 
   .chart { margin: 0; }
   svg { width: 100%; max-width: 640px; height: auto; display: block; margin: 0 auto; }
   .grid { stroke: var(--line); stroke-width: 1; }
-  .tick { fill: var(--muted); font-size: 11px; }
-  .val { fill: var(--text); font-size: 11px; font-weight: 600; }
+  .tick { fill: var(--muted); font-size: 12px; }
+  .val { fill: var(--text); font-size: 12.5px; font-weight: 700; }
   .area { fill: var(--brand); opacity: .10; stroke: none; }
   .line { fill: none; stroke: var(--brand); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
   .dot { fill: var(--surface); stroke: var(--brand); stroke-width: 2.5; }
