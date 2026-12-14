@@ -11,10 +11,14 @@ const cities = data.cities;
 const districts = data.districts;
 const citiesOf = (slug: string) => cities.filter((c) => c.prefSlug === slug);
 const prefName = (slug: string) => prefs.find((p) => p.slug === slug)?.name ?? '';
+// 検索結果に出る説明文。掲載範囲と各都県の中央値を入れ、このページで何が分かるかを具体的に伝える
+const headYear = prefs[0]?.stats.trend.at(-1)?.year ?? data.latest.year;
+const prefPrices = prefs.map((p) => `${p.name}${man(p.stats.price)}`).join('、');
+const description = `国土交通省の取引データから、${prefNames}の${cities.length}市区町村・${districts.length.toLocaleString('ja-JP')}町名の中古マンション相場を掲載。${headYear}年の取引価格の中央値は${prefPrices}。${period(data.latest.year, data.latest.quarter)}の取引まで収録し、四半期ごとに更新しています。`;
 ---
 <Base
   title={`${SITE.name}｜実際の取引データでわかる中古マンション相場`}
-  description={SITE.description}
+  description={description}
 >
   <section class="hero">
     <img class="hero-img" src="/img/hero.webp" width="1200" height="675" alt="マンションが並ぶ街並みと、価格の推移を示す折れ線のイラスト" fetchpriority="high" />
