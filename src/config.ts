@@ -23,7 +23,7 @@ export const AFFILIATE_SUB = {
 };
 
 // Googleアナリティクスの測定ID（G-で始まる）。空のあいだは計測もプライバシーポリシーの記載も出さない
-export const GA_ID = '';
+export const GA_ID = 'G-RXJSWL29NV';
 
 // 不動産情報ライブラリAPI利用規約で求められるクレジット表示
 export const CREDIT =
