@@ -1,5 +1,5 @@
 ---
-import { SITE, CREDIT } from '../config';
+import { SITE, CREDIT, GA_ID } from '../config';
 import { data } from '../lib/data';
 
 interface Props {
@@ -58,6 +58,20 @@ const graph = [siteLd, ...breadcrumbLd, ...jsonLd];
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {graph.map((ld) => <script type="application/ld+json" set:html={JSON.stringify(ld)} />)}
+    {GA_ID && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}></script>}
+    {GA_ID && (
+      <script is:inline define:vars={{ GA_ID }}>
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { dataLayer.push(arguments); };
+        gtag('js', new Date());
+        gtag('config', GA_ID);
+        // A8の管理画面は10時間でログアウトされ週次チェックで読めないため、広告クリックをこちらでも数える
+        document.addEventListener('click', (e) => {
+          const a = e.target.closest('a[rel~="sponsored"]');
+          if (a) gtag('event', 'ad_click', { link_url: a.href });
+        });
+      </script>
+    )}
   </head>
   <body>
     {data.isSample && (

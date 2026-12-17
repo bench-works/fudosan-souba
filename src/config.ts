@@ -22,6 +22,9 @@ export const AFFILIATE_SUB = {
   label: '買取の相談もできます',
 };
 
+// Googleアナリティクスの測定ID（G-で始まる）。空のあいだは計測もプライバシーポリシーの記載も出さない
+export const GA_ID = 'G-RXJSWL29NV';
+
 // 不動産情報ライブラリAPI利用規約で求められるクレジット表示
 export const CREDIT =
   'このサービスは、国土交通省の不動産情報ライブラリのAPI機能を使用していますが、提供情報の最新性、正確性、完全性等が保証されたものではありません。';

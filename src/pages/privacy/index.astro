@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { SITE } from '../../config';
+import { SITE, GA_ID } from '../../config';
 ---
 <Base
   title="プライバシーポリシー"
@@ -14,6 +14,9 @@ import { SITE } from '../../config';
 
   <h2>アクセス解析について</h2>
   <p>当サイトでは、サイトの改善のためにアクセス状況を記録することがあります。記録されるのは閲覧されたページや参照元などの情報で、個人を特定するものではありません。</p>
+  {GA_ID && (
+    <p>アクセス状況の記録には、Google LLCの「Googleアナリティクス」を利用しています。GoogleアナリティクスはCookie（クッキー）を使い、閲覧されたページ、広告リンクのクリック、お使いの端末の種類などの情報をGoogleに送信します。Googleによる情報の取り扱いは<a href="https://policies.google.com/technologies/partner-sites?hl=ja" rel="noopener" target="_blank">Googleのポリシーと規約</a>をご覧ください。記録を希望しない場合は、<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" rel="noopener" target="_blank">Googleアナリティクス オプトアウト アドオン</a>で無効にできます。</p>
+  )}
 
   <h2>広告・アフィリエイトについて</h2>
   <p>当サイトは、アフィリエイトプログラムに参加しています。広告には「PR」と表示しています。</p>
