@@ -11,6 +11,9 @@ export type Stats = {
   trend: { year: number; count: number; unitPrice: number | null }[];
   byPlan: { plan: string; count: number; price: number; area: number }[];
   byAge: { label: string; count: number; unitPrice: number; price: number }[];
+  // 後から足した項目。集計し直す前の site.json には無いので省略可にしている
+  byArea?: { label: string; count: number; unitPrice: number; price: number }[];
+  byRenovation?: { label: string; count: number; unitPrice: number; age: number | null }[];
   recent: { district: string; plan: string; area: number; price: number; buildYear: number | null; year: number; quarter: number }[];
 };
 export type Prefecture = { code: string; name: string; slug: string; cities: string[]; stats: Stats };

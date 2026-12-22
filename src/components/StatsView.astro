@@ -14,11 +14,15 @@ const { place, stats: s, year, commentary, showDistrict = true } = Astro.props;
 const paragraphs = commentary?.split(/\n{2,}/) ?? [];
 const points = summaryPoints(place, s, year);
 const faq = faqItems(place, s, year);
+const byArea = s.byArea ?? [];
+const renovation = s.byRenovation ?? [];
+const counts = s.trend.filter((t) => t.count > 0);
 ---
 <div class="badges">
   <span class="badge">出典：国土交通省 不動産情報ライブラリ</span>
   <span class="badge">集計：{s.count.toLocaleString('ja-JP')}件（過去5年）</span>
   <span class="badge">最新データ：{period(data.latest.year, data.latest.quarter)}</span>
+  <span class="badge">更新：{data.generatedAt.slice(0, 10)}</span>
 </div>
 
 <section class="tiles" aria-label={`${place}の相場の概要`}>
@@ -94,6 +98,61 @@ const faq = faqItems(place, s, year);
   </>
 )}
 
+{byArea.length > 0 && (
+  <>
+    <h2>面積帯別の相場</h2>
+    <div class="card scroll">
+      <table>
+        <thead><tr><th>専有面積</th><th>㎡単価</th><th>価格</th><th>件数</th></tr></thead>
+        <tbody>
+          {byArea.map((a) => (
+            <tr><td>{a.label}</td><td>{unitMan(a.unitPrice)}</td><td>{man(a.price)}</td><td>{a.count}件</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="note">同じ間取りでも広さには幅があります。お持ちの部屋に近い広さの行をご覧ください。</p>
+  </>
+)}
+
+{(renovation.length > 0 || counts.length > 0) && (
+  <>
+    <h2>{place}でマンションを売るときに見ておきたい数字</h2>
+    {renovation.length > 0 && (
+      <>
+        <h3>改装済みと未改装の㎡単価</h3>
+        <div class="card scroll">
+          <table>
+            <thead><tr><th>改装</th><th>㎡単価</th><th>築年数</th><th>件数</th></tr></thead>
+            <tbody>
+              {renovation.map((r) => (
+                <tr><td>{r.label}</td><td>{unitMan(r.unitPrice)}</td><td>{r.age == null ? '—' : `築${r.age}年`}</td><td>{r.count}件</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="note">築年数は中央値。改装の有無が分からない取引は除いています。広さや立地の違いも含んだ差なので、改装した分だけ高く売れるという意味ではありません。</p>
+      </>
+    )}
+    {counts.length > 0 && (
+      <>
+        <h3>年ごとの取引件数</h3>
+        <div class="card scroll">
+          <table>
+            <thead><tr><th>年</th><th>件数</th><th>㎡単価</th></tr></thead>
+            <tbody>
+              {counts.map((t) => (
+                <tr><td>{t.year}年</td><td>{t.count.toLocaleString('ja-JP')}件</td><td>{unitMan(t.unitPrice)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="note">国土交通省に報告された取引の件数です。すべての売買が含まれるわけではありません。</p>
+      </>
+    )}
+  </>
+)}
+
 <h2>最近の取引事例</h2>
 <div class="card scroll">
   <table>
@@ -124,6 +183,16 @@ const faq = faqItems(place, s, year);
     </div>
   </>
 )}
+
+<section class="method">
+  <h2>データの出典と集計方法</h2>
+  <ul>
+    <li>出典は国土交通省「不動産情報ライブラリ」の不動産取引価格情報です。四半期ごとに公表され、当サイトもそれに合わせて更新しています。</li>
+    <li>価格はすべて中央値です。平均値は一部の高額な取引に引っ張られやすいため使っていません。</li>
+    <li>5件未満の集計は数値がぶれるため表示せず、5年間で30件未満の町名はページを作っていません。</li>
+    <li>公表される価格は一定の幅で丸められており、物件名や階数は公表されていません。個別の部屋の価格は査定でご確認ください。</li>
+  </ul>
+</section>
 
 <SubCta />
 <StickyCta place={place} />
@@ -156,6 +225,8 @@ const faq = faqItems(place, s, year);
   /* 「オープンフロア」など長い間取り名は、スマホでは折り返して表を画面幅に収める */
   @media (max-width: 480px) { .plan { white-space: normal; min-width: 4.5em; } }
 
+  .method ul { margin: 0; padding-left: 1.1em; color: var(--muted); font-size: 14.5px; }
+  .method li { margin-bottom: 6px; }
   .faq { display: grid; gap: 10px; }
   .qa { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
   .qa h3 { margin: 0 0 4px; font-size: 16px; }
