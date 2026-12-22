@@ -11,11 +11,12 @@ export function summaryPoints(place: string, s: Stats, year: number): string[] {
     points.push(`前年の㎡単価と比べて${pct(s.yoy)}の${dir}で、${year}年の取引件数は${s.latestYearCount.toLocaleString('ja-JP')}件でした。`);
   }
   const top = [...s.byPlan].sort((a, b) => b.count - a.count)[0];
-  if (top) points.push(`取引が最も多い間取りは${top.plan}で、価格の中央値は${man(top.price)}（専有面積の中央値${top.area}㎡）です。`);
+  // 間取り別・築年数別は過去5年分の取引から集計しているため、その条件を文中に添える
+  if (top) points.push(`過去5年間で取引が最も多い間取りは${top.plan}で、価格の中央値は${man(top.price)}（専有面積の中央値${top.area}㎡）です。`);
   const newest = s.byAge[0];
   const oldest = s.byAge.at(-1);
   if (newest && oldest && newest.label !== oldest.label) {
-    points.push(`築年数別では${newest.label}が${unitMan(newest.unitPrice)}、${oldest.label}が${unitMan(oldest.unitPrice)}です。`);
+    points.push(`過去5年間の取引を築年数別に見ると、㎡単価の中央値は${newest.label}が${unitMan(newest.unitPrice)}、${oldest.label}が${unitMan(oldest.unitPrice)}です。`);
   }
   return points;
 }
@@ -45,7 +46,7 @@ export function faqItems(place: string, s: Stats, year: number): { q: string; a:
     const diff = Math.round((1 - oldest.unitPrice / newest.unitPrice) * 100);
     items.push({
       q: `${place}では築年数で価格はどのくらい変わりますか？`,
-      a: `㎡単価の中央値は、${newest.label}が${unitMan(newest.unitPrice)}、${oldest.label}が${unitMan(oldest.unitPrice)}で、約${diff}%の差があります。`,
+      a: `㎡単価の中央値は、${newest.label}が${unitMan(newest.unitPrice)}、${oldest.label}が${unitMan(oldest.unitPrice)}で、約${diff}%の差があります。過去5年間の取引から集計しています。`,
     });
   }
   return items;
