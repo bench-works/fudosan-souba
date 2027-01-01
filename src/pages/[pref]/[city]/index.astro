@@ -5,7 +5,7 @@ import { data, prefBySlug, commentary } from '../../../lib/data';
 import { faqItems, faqLd, datasetLd } from '../../../lib/seo';
 import { SITE } from '../../../config';
 import type { City } from '../../../lib/data';
-import { man, unitMan, pct } from '../../../lib/format';
+import { man, unitMan, pct, titleChunks } from '../../../lib/format';
 
 export function getStaticPaths() {
   return data.cities.map((city) => ({ params: { pref: city.prefSlug, city: city.code }, props: { city } }));
@@ -34,8 +34,12 @@ const nearby = data.cities
     { name: city.name, href: `/${pref.slug}/${city.code}/` },
   ]}
 >
-  <h1>{title}</h1>
-  <StatsView place={city.name} stats={city.stats} year={year} commentary={commentary(city.code)} />
+  <h1>{titleChunks(title).map((t, i) => (i === 0 ? t : <span class="nobr">{t}</span>))}</h1>
+  <StatsView place={city.name} stats={city.stats} year={year} commentary={commentary(city.code)}>
+    {districts.length > 0 && (
+      <p class="jump" slot="after-tiles"><a href="#districts">{city.name}の町名別の相場（{districts.length}地区）へ ↓</a></p>
+    )}
+  </StatsView>
   {nearby.length > 0 && (
     <>
       <h2>相場が近い市区町村との比較</h2>
@@ -59,7 +63,7 @@ const nearby = data.cities
 
   {districts.length > 0 && (
     <>
-      <h2>{city.name}の町名別の相場</h2>
+      <h2 id="districts" class="jump-target">{city.name}の町名別の相場</h2>
       <div class="card scroll">
         <table>
           <thead><tr><th>町名</th><th>㎡単価</th><th>価格<wbr />（中央値）</th></tr></thead>

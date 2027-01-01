@@ -6,7 +6,7 @@ import { data, commentary } from '../../lib/data';
 import { faqItems, faqLd, datasetLd } from '../../lib/seo';
 import { SITE } from '../../config';
 import type { Prefecture } from '../../lib/data';
-import { man, pct } from '../../lib/format';
+import { man, pct, titleChunks } from '../../lib/format';
 
 export function getStaticPaths() {
   return data.prefectures.map((pref) => ({ params: { pref: pref.slug }, props: { pref } }));
@@ -24,8 +24,10 @@ const yoyNote = pref.stats.yoy != null ? `、前年比${pct(pref.stats.yoy)}` : 
   jsonLd={ld}
   crumbs={[{ name: 'トップ', href: '/' }, { name: pref.name, href: `/${pref.slug}/` }]}
 >
-  <h1>{title}</h1>
-  <StatsView place={pref.name} stats={pref.stats} year={year} commentary={commentary(pref.code)} />
-  <h2>市区町村別の相場</h2>
+  <h1>{titleChunks(title).map((t, i) => (i === 0 ? t : <span class="nobr">{t}</span>))}</h1>
+  <StatsView place={pref.name} stats={pref.stats} year={year} commentary={commentary(pref.code)}>
+    <p class="jump" slot="after-tiles"><a href="#cities">市区町村別の相場の一覧へ ↓</a></p>
+  </StatsView>
+  <h2 id="cities" class="jump-target">市区町村別の相場</h2>
   <CityTable cities={data.cities.filter((c) => c.prefSlug === pref.slug)} />
 </Base>

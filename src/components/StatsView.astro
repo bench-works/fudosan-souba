@@ -47,6 +47,7 @@ const counts = s.trend.filter((t) => t.count > 0);
     <div class="sub">{year}年の中央値</div>
   </div>
 </section>
+<slot name="after-tiles" />
 
 <section class="summary" aria-label="このページの要点">
   <h2 class="plain">このページの要点</h2>

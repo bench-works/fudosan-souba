@@ -23,3 +23,14 @@ export function pct(r: number | null | undefined): string {
 }
 
 export const period = (year: number, quarter: number) => `${year}年${(quarter - 1) * 3 + 1}〜${quarter * 3}月`;
+
+/**
+ * 見出しを折り返し用に区切る。先頭（地名など）はそのまま、【2025年】以降は「・」の後ろでだけ区切る。
+ * 例：「渋谷区の中古マンション相場【2025年】間取り別・築年数別の価格」
+ *   → ['渋谷区の中古マンション相場', '【2025年】', '間取り別・', '築年数別の価格']
+ * 2つ目以降をひとかたまり（nobr）で表示し、「2025」と「年】」の間などで折り返さないようにする。
+ */
+export const titleChunks = (title: string): string[] => {
+  const [head, ...rest] = title.split(/(【.+?】)/);
+  return [head, ...rest.flatMap((t) => t.split(/(?<=・)/)).filter(Boolean)];
+};
